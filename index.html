@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>WAR TUG — AZUL × VERMELHO</title>
+<meta name="description" content="Jogo interativo de LIVE: cabo de guerra 3D controlado pelos presentes do TikTok LIVE." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800;900&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+<div id="stage">
+  <canvas id="arena"></canvas>
+  <div class="vignette"></div>
+  <div class="scanlines"></div>
+
+  <!-- ======= HUD ======= -->
+  <div class="ui">
+    <header class="hud-top">
+      <div class="brand">
+        <span class="brand-mark">⚔️</span>
+        <div class="brand-txt">
+          <strong>WAR TUG</strong>
+          <em>AZUL <i>×</i> VERMELHO</em>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="chip"><span>RODADA</span><b id="roundSeq">—</b></div>
+        <div class="timer" id="timerBox">
+          <span class="timer-label">TEMPO</span>
+          <b id="timer">--:--</b>
+        </div>
+        <div class="conn" id="conn" data-state="off" title="Conexão em tempo real"><i></i></div>
+      </div>
+    </header>
+
+    <section class="score">
+      <div class="side blue" id="blueSide">
+        <div class="side-head">
+          <span class="dot"></span>
+          <span class="team-name" id="blueName">AZUL</span>
+        </div>
+        <div class="team-score" id="blueScore">0</div>
+        <div class="side-meta">
+          <span>FORÇA <b id="blueForce">0</b></span>
+          <span>🎁 <b id="blueGifts">0</b></span>
+        </div>
+        <div class="mini-bar"><i id="blueMini"></i></div>
+      </div>
+
+      <div class="center-col">
+        <div class="vs">VS</div>
+        <div class="tugbar" id="tugbar">
+          <div class="tugbar-track">
+            <div class="fill blue" id="tugBlue"></div>
+            <div class="fill red" id="tugRed"></div>
+            <div class="pin" id="tugPin"></div>
+          </div>
+          <div class="tugbar-legend">
+            <span class="l-blue">AZUL</span>
+            <span class="l-mid" id="dominating">EQUILÍBRIO</span>
+            <span class="l-red">VERMELHO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="side red" id="redSide">
+        <div class="side-head">
+          <span class="dot"></span>
+          <span class="team-name" id="redName">VERMELHO</span>
+        </div>
+        <div class="team-score" id="redScore">0</div>
+        <div class="side-meta">
+          <span>FORÇA <b id="redForce">0</b></span>
+          <span>🎁 <b id="redGifts">0</b></span>
+        </div>
+        <div class="mini-bar"><i id="redMini"></i></div>
+      </div>
+    </section>
+
+    <div class="ticker" id="ticker">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <section class="lower">
+      <!-- TOP 3 DO DIA -->
+      <div class="top3 glass">
+        <div class="top3-head">
+          <span class="crown">🏆</span>
+          <strong>TOP 3 DO DIA</strong>
+          <span class="top3-sub" id="top3Date"></span>
+        </div>
+        <div class="top3-row" id="top3Row">
+          <div class="empty">Aguardando presentes de hoje…</div>
+        </div>
+      </div>
+
+      <!-- ÚLTIMOS 5 -->
+      <div class="lastfive-wrap">
+        <div class="lf glass" data-team="blue">
+          <div class="lf-head"><span class="dot blue"></span>ÚLTIMOS 5 · AZUL</div>
+          <div class="lf-list" id="lfBlue"><div class="lf-empty">—</div></div>
+        </div>
+        <div class="lf glass" data-team="red">
+          <div class="lf-head"><span class="dot red"></span>ÚLTIMOS 5 · VERMELHO</div>
+          <div class="lf-list" id="lfRed"><div class="lf-empty">—</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======= OVERLAYS ======= -->
+  <div class="fx-flash" id="fxFlash"></div>
+
+  <div class="victory hidden" id="victory">
+    <div class="victory-inner">
+      <div class="victory-title" id="victoryTitle">AZUL VENCEU</div>
+      <div class="victory-sub" id="victorySub">RODADA 1</div>
+      <div class="victory-stats" id="victoryStats"></div>
+      <div class="victory-mvp" id="victoryMvp"></div>
+      <div class="victory-next" id="victoryNext">Nova rodada em <b>10</b>s</div>
+    </div>
+    <canvas id="confetti"></canvas>
+  </div>
+
+  <div class="paused-badge hidden" id="pausedBadge">⏸ JOGO PAUSADO</div>
+
+  <div class="setup" id="setup">
+    <div class="setup-card">
+      <div class="setup-logo">⚔️</div>
+      <h1>WAR TUG</h1>
+      <p>Conectando à arena…</p>
+      <div class="loader"><i></i></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

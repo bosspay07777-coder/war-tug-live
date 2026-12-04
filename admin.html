@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WAR TUG — Painel Administrativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm">
+    <div class="gate-logo">⚔️</div>
+    <h1>WAR TUG</h1>
+    <p>PAINEL ADMINISTRATIVO</p>
+    <label>Senha de administrador</label>
+    <input type="password" id="passInput" placeholder="••••••••" autocomplete="current-password" required />
+    <button type="submit" id="gateBtn">ENTRAR</button>
+    <div class="gate-err" id="gateErr"></div>
+    <div class="gate-hint">Senha inicial: <code>wartug2026</code> — troque em Configurações.</div>
+    <a class="gate-back" href="index.html">← Voltar para a arena</a>
+  </form>
+</div>
+
+<!-- ===== APP ===== -->
+<div class="app hidden" id="app">
+  <aside class="side">
+    <div class="side-brand"><span>⚔️</span><div><strong>WAR TUG</strong><em>ADMIN</em></div></div>
+    <nav id="nav">
+      <button class="nav-item active" data-tab="control">🎮 Controle</button>
+      <button class="nav-item" data-tab="gifts">🎁 Presentes & Força</button>
+      <button class="nav-item" data-tab="teams">🧍 Personagens</button>
+      <button class="nav-item" data-tab="tiktok">📡 TikTok LIVE</button>
+      <button class="nav-item" data-tab="history">📜 Histórico</button>
+      <button class="nav-item" data-tab="ranking">🏆 Ranking Diário</button>
+      <button class="nav-item" data-tab="settings">⚙️ Configurações</button>
+    </nav>
+    <div class="side-foot">
+      <a href="index.html" target="_blank" class="btn ghost sm">▶ Abrir arena 9:16</a>
+      <button class="btn ghost sm" id="logoutBtn">Sair</button>
+      <div class="conn-line"><i id="adminConn"></i><span id="adminConnTxt">offline</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="tabTitle">Controle</h2>
+      <div class="topbar-right">
+        <span class="pill" id="roundPill">Rodada —</span>
+        <span class="pill" id="statePill">—</span>
+        <span class="pill gold" id="clockPill">--:--</span>
+      </div>
+    </header>
+
+    <!-- ================= CONTROLE ================= -->
+    <section class="tab active" id="tab-control">
+      <div class="grid2">
+        <div class="card">
+          <h3>Estado do jogo</h3>
+          <div class="scoreline">
+            <div class="sc blue"><span>AZUL</span><b id="aBlue">0</b><em id="aBlueG">0 🎁</em></div>
+            <div class="sc red"><span>VERMELHO</span><b id="aRed">0</b><em id="aRedG">0 🎁</em></div>
+          </div>
+          <div class="tug"><div class="tug-b" id="aTugB"></div><div class="tug-r" id="aTugR"></div><div class="tug-p" id="aTugP"></div></div>
+          <div class="tug-lbl"><span id="aDom">EQUILÍBRIO</span><span id="aDiff"></span></div>
+
+          <div class="btnrow">
+            <button class="btn primary" id="btnNewRound">▶ Nova rodada</button>
+            <button class="btn" id="btnResetRound">⟲ Zerar placar</button>
+            <button class="btn warn" id="btnPause">⏸ Pausar</button>
+            <button class="btn danger" id="btnForceWinBlue">🏁 Vitória AZUL</button>
+            <button class="btn danger" id="btnForceWinRed">🏁 Vitória VERMELHO</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Testar evento de presente</h3>
+          <p class="hint">⚠️ Este botão gera um evento <b>de teste</b> (marcado como <code>source=test</code>). Ele não é um presente real do TikTok — serve só para validar a mecânica. Presentes reais chegam pelo bridge.</p>
+          <div class="form-grid">
+            <label>Equipe
+              <select id="testTeam"><option value="blue">AZUL</option><option value="red">VERMELHO</option></select>
+            </label>
+            <label>Presente
+              <select id="testGift"></select>
+            </label>
+            <label>Quantidade
+              <input type="number" id="testQty" value="1" min="1" max="999" />
+            </label>
+            <label>Nome do espectador
+              <input type="text" id="testName" value="TESTE ADMIN" />
+            </label>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary" id="btnTestGift">Disparar presente de teste</button>
+            <button class="btn ghost" id="btnClearTest">Limpar testes de hoje</button>
+          </div>
+          <div class="log" id="testLog"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Últimos eventos recebidos (tempo real)</h3>
+        <div class="table-wrap">
+          <table class="tbl" id="eventsTbl">
+            <thead><tr><th>Hora</th><th>Espectador</th><th>Presente</th><th>Qtd</th><th>Força</th><th>Time</th><th>Fonte</th></tr></thead>
+            <tbody><tr><td colspan="7" class="empty">Nenhum evento ainda.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRESENTES ================= -->
+    <section class="tab" id="tab-gifts">
+      <div class="card">
+        <h3>Valores de força por presente</h3>
+        <p class="hint">Cada presente gera força para a equipe. Ajuste os valores, a equipe de destino e a habilidade especial. Alterações valem imediatamente para os próximos eventos.</p>
+        <div class="table-wrap">
+          <table class="tbl" id="giftsTbl">
+            <thead><tr><th>Emoji</th><th>ID</th><th>Nome</th><th>Tier</th><th>Força</th><th>Equipe</th><th>Habilidade</th><th>Ativo</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="btnAddGift">+ Novo presente</button>
+          <button class="btn ghost" id="btnReloadGifts">↻ Recarregar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Presentes não mapeados</h3>
+        <p class="hint">Gift IDs que chegaram pelo TikTok mas ainda não existem na tabela acima. Cadastre-os para controlar a força — enquanto isso, usam força padrão (10).</p>
+        <div class="table-wrap">
+          <table class="tbl"><thead><tr><th>Gift ID</th><th>Nome</th><th>Ocorrências</th><th>Visto em</th></tr></thead><tbody id="unmappedBody"><tr><td colspan="4" class="empty">—</td></tr></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PERSONAGENS ================= -->
+    <section class="tab" id="tab-teams">
+      <div class="card">
+        <h3>Personagens da arena — 5 por equipe, 10 no total</h3>
+        <p class="hint">Nome, estilo visual e multiplicador de força individual. O estilo controla a animação (sprinter, brawler, tactician, tank, giant).</p>
+        <div class="grid2">
+          <div>
+            <h4 class="sub blue">AZUL</h4>
+            <div class="chars" id="charsBlue"></div>
+          </div>
+          <div>
+            <h4 class="sub red">VERMELHO</h4>
+            <div class="chars" id="charsRed"></div>
+          </div>
+        </div>
+        <div class="btnrow"><button class="btn primary" id="btnSaveChars">Salvar personagens</button></div>
+      </div>
+    </section>
+
+    <!-- ================= TIKTOK ================= -->
+    <section class="tab" id="tab-tiktok">
+      <div class="card">
+        <h3>Integração TikTok LIVE</h3>
+        <div class="status-box" id="ttStatus">
+          <span class="dot-off"></span>
+          <div><b>NÃO CONECTADO</b><small>Nenhuma sessão TikTok ativa. Os presentes reais só entram quando o bridge estiver rodando com o @username da live.</small></div>
+        </div>
+
+        <h4 class="sub">Como conectar (obrigatório)</h4>
+        <ol class="steps">
+          <li>No servidor/computador, instale o bridge: <code>cd bridge &amp;&amp; npm install</code>.</li>
+          <li>Copie <code>bridge/.env.example</code> para <code>bridge/.env</code>.</li>
+          <li>Preencha <code>TIKTOK_USERNAME</code> com o @ da sua conta que está ao vivo (sem @).</li>
+          <li>Preencha <code>SUPABASE_SERVICE_KEY</code> com a chave <b>service_role</b> do projeto.</li>
+          <li>Rode: <code>npm start</code>. O bridge abre a sessão TikTok, escuta os presentes e grava no Supabase.</li>
+          <li>Deixe a arena aberta em <code>index.html</code> — ela recebe tudo por Realtime.</li>
+        </ol>
+
+        <div class="warnbox">
+          <b>Importante:</b> não existe presente simulado no fluxo real. Sem <code>TIKTOK_USERNAME</code> válido e sem uma live ativa, <b>nenhum presente real é processado</b>. O painel e a arena continuam funcionando 100% — só ficam sem eventos até a conexão ser feita.
+        </div>
+
+        <h4 class="sub">Status do bridge (heartbeat)</h4>
+        <div class="table-wrap">
+          <table class="tbl"><thead><tr><th>Indicador</th><th>Valor</th></tr></thead>
+            <tbody id="bridgeBody">
+              <tr><td>Último evento real recebido</td><td id="bLast">—</td></tr>
+              <tr><td>Total de eventos hoje</td><td id="bToday">—</td></tr>
+              <tr><td>Usuários únicos hoje</td><td id="bUsers">—</td></tr>
+              <tr><td>Eventos duplicados bloqueados</td><td>Automático (unique em <code>msg_id</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HISTÓRICO ================= -->
+    <section class="tab" id="tab-history">
+      <div class="card">
+        <h3>Histórico de partidas</h3>
+        <div class="table-wrap">
+          <table class="tbl" id="histTbl">
+            <thead><tr><th>#</th><th>Início</th><th>Fim</th><th>AZUL</th><th>VERMELHO</th><th>Vencedor</th><th>MVP</th></tr></thead>
+            <tbody><tr><td colspan="7" class="empty">—</td></tr></tbody>
+          </table>
+        </div>
+        <div class="btnrow"><button class="btn ghost" id="btnReloadHist">↻ Recarregar</button></div>
+      </div>
+    </section>
+
+    <!-- ================= RANKING ================= -->
+    <section class="tab" id="tab-ranking">
+      <div class="card">
+        <h3>Ranking diário — <span id="rankDate">hoje</span></h3>
+        <p class="hint">Reinicia automaticamente à meia-noite (America/Sao_Paulo). Considera todas as rodadas do dia.</p>
+        <div class="podium" id="podium"></div>
+        <div class="table-wrap">
+          <table class="tbl" id="rankTbl">
+            <thead><tr><th>#</th><th>Espectador</th><th>Presentes</th><th>Força total</th><th>Time</th></tr></thead>
+            <tbody><tr><td colspan="5" class="empty">—</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONFIG ================= -->
+    <section class="tab" id="tab-settings">
+      <div class="card">
+        <h3>Regras da partida</h3>
+        <div class="form-grid">
+          <label>Duração da rodada (segundos)
+            <input type="number" id="cfgDuration" min="15" max="7200" />
+          </label>
+          <label>Limite de vitória (diferença de força)
+            <input type="number" id="cfgThreshold" min="10" step="10" />
+          </label>
+          <label>Intervalo entre rodadas (segundos)
+            <input type="number" id="cfgRestart" min="0" max="120" />
+          </label>
+          <label>Escala máxima da corda
+            <input type="number" id="cfgRope" min="0.2" max="3" step="0.05" />
+          </label>
+          <label>Nome da equipe azul
+            <input type="text" id="cfgBlueName" maxlength="18" />
+          </label>
+          <label>Nome da equipe vermelha
+            <input type="text" id="cfgRedName" maxlength="18" />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="cfgAutoRound" /> Criar nova rodada automaticamente
+          </label>
+          <label class="check">
+            <input type="checkbox" id="cfgPaused" /> Jogo pausado
+          </label>
+        </div>
+        <div class="btnrow"><button class="btn primary" id="btnSaveCfg">Salvar configurações</button></div>
+        <div class="log" id="cfgLog"></div>
+      </div>
+
+      <div class="card">
+        <h3>Senha do painel</h3>
+        <div class="form-grid">
+          <label>Nova senha (mín. 6 caracteres)
+            <input type="password" id="newPass" autocomplete="new-password" />
+          </label>
+        </div>
+        <div class="btnrow"><button class="btn primary" id="btnSetPass">Trocar senha</button></div>
+        <div class="log" id="passLog"></div>
+      </div>
+
+      <div class="card">
+        <h3>Dados e conexão</h3>
+        <div class="kv">
+          <div><span>Projeto Supabase</span><code id="kvUrl">—</code></div>
+          <div><span>Ref</span><code id="kvRef">—</code></div>
+          <div><span>Fuso do ranking</span><code>America/Sao_Paulo</code></div>
+          <div><span>Canal Realtime</span><code>wartug-live</code></div>
+        </div>
+        <p class="hint">Todo o backend é feito pela API do Supabase (REST + Realtime). Nenhum arquivo SQL é usado — o schema foi aplicado via Management API.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
